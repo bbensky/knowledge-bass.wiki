@@ -10,7 +10,7 @@ An open-source system for orchestrating and managing containerized workloads acr
 
 Kubernetes was built in Google, leveraging the experience of previous Google container management systems called Borg and Omega. Kubernetes was open-sourced in 2014 and donated to the Cloud Native Computing Foundation (CNCF).
 
-## Why is it needed?
+## What problems does it solve?
 
 Many large systems may have dozens (or more) microservices and require thousands of containers. Kubernetes addresses many of the challenges this type of system has:
 

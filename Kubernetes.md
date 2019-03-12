@@ -1,6 +1,6 @@
 # Kubernetes
 
-It's Greek for "Helmsman"
+It's Greek for "Helmsman".
 Other ways people refer to it: k8s, kube, kubes
 
 ## What is it?
@@ -22,3 +22,5 @@ Many large systems may have dozens (or more) microservices and require thousands
 * Iteration - when I want to change, fix, or introduce something new in my application, how can I do that in a fast, automated and seamless way?
 
 ** How is Kubernetes architected?
+
+At its core, Kubernetes manages a group of machines as a **cluster** and creates an internal network between them. Each of the machines takes on a role

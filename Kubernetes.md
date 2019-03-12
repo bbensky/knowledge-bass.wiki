@@ -1,0 +1,21 @@
+# Kubernetes
+
+It's Greek for "Helmsman"
+
+## What is it?
+
+An open-source system for orchestrating and managing containerized workloads across a cluster of computing resources.
+
+## Where did it come from?
+
+Kubernetes was built in Google, leveraging the experience of previous Google container management systems called Borg and Omega. Kubernetes was open-sourced in 2014 and donated to the Cloud Native Computing Foundation (CNCF).
+
+## Why is it needed?
+
+Many large systems may have dozens (or more) microservices and require thousands of containers. Kubernetes addresses many of the challenges this type of system has:
+
+* Scalability - if I need more or less resources or instances of my services, how is that handled in a manageable, automated way?
+
+* Reliability - how do I ensure that the system continues to function if a container or compute resource stops functioning properly?
+
+* Iteration - when I want to change, fix, or introduce something new in my application, how can I do that in a fast, automated and seamless way?

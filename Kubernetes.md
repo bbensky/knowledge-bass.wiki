@@ -25,7 +25,7 @@ Many large systems may have dozens (or more) microservices and require thousands
 
 At its core, Kubernetes manages a group of machines as a **cluster** and creates a shared network between them. Each of the machines has a specific job in the cluster. The two types of roles a server can have are as **masters** or **nodes**.
 
-## Masters
+# Masters
 
 Masters are a group of components that form the control plane of the cluster, essentially functioning as a brain or manager. These components perform functions like:
 * being the main way to connect with the cluster
@@ -33,3 +33,6 @@ Masters are a group of components that form the control plane of the cluster, es
 * managing communication between nodes
 * monitoring the health of nodes
 
+## Master Components
+
+### etcd

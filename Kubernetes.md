@@ -9,7 +9,7 @@ An open-source system for orchestrating and managing containerized workloads acr
 
 ## Where did it come from?
 
-Kubernetes was built in Google, leveraging the experience of previous Google container management systems called Borg and Omega. Kubernetes was open-sourced in 2014 and donated to the Cloud Native Computing Foundation (CNCF).
+Kubernetes was built at Google, leveraging the experience of previous Google container management systems called Borg and Omega. Kubernetes was open-sourced in 2014 and donated to the Cloud Native Computing Foundation (CNCF).
 
 ## What problems does it solve?
 
@@ -21,6 +21,11 @@ Many large systems may have dozens (or more) microservices and require thousands
 
 * Iteration - when I want to change, fix, or introduce something new in my application, how can I do that in a fast, automated and seamless way?
 
-** How is Kubernetes architected?
+## How is Kubernetes architected?
 
-At its core, Kubernetes manages a group of machines as a **cluster** and creates an internal network between them. Each of the machines takes on a role
+At its core, Kubernetes manages a group of machines as a **cluster** and creates a shared network between them. Each of the machines has a specific job in the cluster. The two types of roles a server can have are as **masters** or **nodes**.
+
+## Masters
+
+
+

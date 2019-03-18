@@ -36,3 +36,34 @@ Masters are a group of components that form the control plane of the cluster, es
 ## Master Components
 
 ### etcd
+
+* etcd is a distributed key-value data store that contains information for configuration and cluster state
+* etcd functions as "source of truth" of the cluster
+
+## kube-apiserver
+
+* the API server is the main cluster interface for users and clients 
+* it exposes a RESTful API, so many types of tools and libraries can interact with it
+* this component also connects other cluster components
+* users typically send manifest files to the kube-apiserver in JSON or YAML format
+
+## kube-controller-manager
+
+* the controller manager directs different controllers that help control the state of the cluster
+* types of controllers include:
+  * replication controller - makes sure that the cluster has the correct number of copies of a pod 
+  * node controller - initializes nodes
+  * endpoints controller - joins services and pods
+
+## kube-scheduler
+
+* this determines what nodes workloads will be assigned to
+* it monitors the infrastructure environment to determine the capacity of each node
+* the kube-scheduler watches the kube-apiserver for new manifests
+
+## cloud-controller-manager
+
+* this enables Kubernetes to map the resources and features of different infrastructure environments to the standard way that Kubernetes internally thinks about those resources (like storage and load balancers)
+* it allows Kubernetes to make infrastructure changes, like adding new resources or cloud services
+* types of controllers include:
+  * node controller - initializes nodes

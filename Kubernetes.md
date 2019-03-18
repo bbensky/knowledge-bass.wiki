@@ -29,7 +29,7 @@ At its core, Kubernetes manages a group of machines as a **cluster** and creates
 
 * Masters are a group of components that form the control plane of the cluster, essentially functioning as a brain or manager. These components perform functions like:
   * being the main way to connect with the cluster
-    * determining where workloads should be run
-    * managing communication between nodes
-    * monitoring the health of nodes
+  * determining where workloads should be run
+  * managing communication between nodes
+  * monitoring the health of nodes
 

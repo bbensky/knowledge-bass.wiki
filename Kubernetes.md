@@ -118,7 +118,7 @@ Masters are a group of components that form the control plane of the cluster, es
 * if a pod dies, a new pod is created to take its place
 * pods can be deployed in multiple ways: directly with a pod manifest file, through replication controllers, or through deployments
 
-*** Elements of pod manifest files:
+### Elements of pod manifest files:
 * apiVersion
 * kind (what kind of object to deploy - i.e. "Pod")
 * metadata
@@ -137,7 +137,7 @@ Masters are a group of components that form the control plane of the cluster, es
 * replication controllers will start or remove pods if its configuration changes
 * they can perform **rolling updates** on a set of pods, removing and starting versions one pod at a time
 
-*** Elements of replication controller's manifest files:
+### Elements of replication controller's manifest files:
 * apiVersion
 * kind (Replication Controller
 * metadata

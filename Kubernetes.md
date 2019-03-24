@@ -40,14 +40,14 @@ Masters are a group of components that form the control plane of the cluster, es
 * etcd is a distributed key-value data store that contains information for configuration and cluster state
 * etcd functions as "source of truth" of the cluster
 
-## kube-apiserver
+### kube-apiserver
 
 * the API server is the main cluster interface for users and clients 
 * it exposes a RESTful API, so many types of tools and libraries can interact with it
 * this component also connects other cluster components
 * users typically send manifest files to the kube-apiserver in JSON or YAML format
 
-## kube-controller-manager
+### kube-controller-manager
 
 * the controller manager directs different controllers that help control the state of the cluster
 * types of controllers include:
@@ -55,7 +55,7 @@ Masters are a group of components that form the control plane of the cluster, es
   * node controller - initializes nodes
   * endpoints controller - joins services and pods
 
-## kube-scheduler
+### kube-scheduler
 
 * this determines what nodes workloads will be assigned to
 * it monitors the infrastructure environment to determine the capacity of each node
@@ -67,3 +67,37 @@ Masters are a group of components that form the control plane of the cluster, es
 * it allows Kubernetes to make infrastructure changes, like adding new resources or cloud services
 * types of controllers include:
   * node controller - initializes nodes
+
+# Nodes
+
+* **nodes** run workloads and use both internal resources and external services
+* nodes run workloads in containers, requiring a container runtime to do so
+* work instructions are sent by masters, which nodes use to create or remove containers
+
+## Node components
+
+### Container runtime
+
+* a container runtime must be installed on each node
+* container runtimes start, stop and manage the containers that encapsulate application workloads
+* Docker is the typical runtime that is used
+
+### kubelet
+
+* the kubelet is the Kubernetes agent on the node
+* it's installed on the Linux host
+* the kubelet is the node's primary point of contact with the cluster
+* the kubelet takes information from and sends information to the control plane
+  * maintains the state of workloads on the node, controlling the container runtime to start or remove containers
+  * takes configuration information from the etcd store, and writes information to it
+  * authenticates/registers the node with the cluster
+  * watches the API server for work, the is delivered in a manifest
+* its endpoint is exposed on port :10255
+
+### kube-proxy
+
+* manages the networking on a node
+* enables other components to connect with services on the node
+  * inbound requests are sent to the appropriate containers
+
+# Kubernetes Objects and Workloads

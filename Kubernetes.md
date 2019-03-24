@@ -101,3 +101,137 @@ Masters are a group of components that form the control plane of the cluster, es
   * inbound requests are sent to the appropriate containers
 
 # Kubernetes Objects and Workloads
+
+* Users do not interact with pods directly, instead they use other Kubernetes object primitives
+* these primitives are generally defined declaratively, and sent to the kube-apiserver, with YAML or JSON files
+ 
+## Pods
+
+* the atomic unit of scheduling in Kubernetes
+* always exist on a single node
+* contain one or more containers that work closely together, have the same life cycle, and are managed together
+  * an example is a web server and a "sidecar", or helper container, like a log scraper
+* they share a single IP address and local network
+* more pods are spun up to have more copies of a container
+* pods are considered available when all containers in them are spun up
+* pods are designed to be mortal - they are built, they run, they die
+* if a pod dies, a new pod is created to take its place
+* pods can be deployed in multiple ways: directly with a pod manifest file, through replication controllers, or through deployments
+
+*** Elements of pod manifest files:
+* apiVersion
+* kind (what kind of object to deploy - i.e. "Pod")
+* metadata
+* spec (defines what is in the resource)
+  * container name
+  * container image
+  * ports
+
+## Replication Controllers and Replication Sets
+
+### Replication Controllers
+
+* used to both define pod templates and maintain a specified number of pod replicas in a cluster
+* they are able to spin up pods directly, because they contain templates that act as pod definitions
+* in case a pod or its host fails, controllers will start new pods to match the required number of replicas
+* replication controllers will start or remove pods if its configuration changes
+* they can perform **rolling updates** on a set of pods, removing and starting versions one pod at a time
+
+*** Elements of replication controller's manifest files:
+* apiVersion
+* kind (Replication Controller
+* metadata
+* spec (defines what is in the resource)
+  * replicas (number of replicas)
+  * selector (select pods with a specific label)
+  * template (pod template)
+
+### Replication Sets
+
+* similar to replication controllers, but have more ways that the controller can identify pods
+* they are designed to be used with higher level objects, like deployments, for functions like rolling updates
+
+## Deployments
+
+* Deployments are one of the most frequently used objects
+* Deployments use replication sets as a foundation, and add features to manage the life cycle of pods
+* with replication controllers, updating applications requires new manifests to replace a controller
+* changing a deployment's configuration enables it to do things that replication controllers either couldn't at all, or required a completely new manifest file:
+  * change replica sets
+  * handle application version changes
+  * track event history
+  * automatically handle rollbacks
+
+## Stateful Sets
+
+* used when applications have requirements for:
+  * deployment ordering
+  * persistent data
+  * stable networking
+* an example are databases, that must have access to the same persistent storage volumes if they are rescheduled to a different node
+* they give a stable networking identifier number for a pod that persists if the pod needs to be rescheduled on another node
+
+## Daemon Sets
+
+* pod controllers that run copies of pods on all (or a subset) of a cluster's nodes
+* the pods they run handle functions like node maintenance or node services:
+  * collecting/forwarding logs
+  * aggregating metrics
+  * services that enhance what the node is able to do
+* these controllers are often more flexible than other controllers:
+  * they can run pods on hosts like master servers, that might be unavailable to other controllers for pod scheduling
+
+## Jobs and Cron Jobs
+
+### Jobs
+
+* workloads that have a fixed lifecycle or task-based workflow
+* their containers exit once work is completed
+* used for one-off workloads or batch processing
+
+### Cron Jobs
+
+* similar to Unix-type cron daemons that run scheduled scripts
+* used to schedule jobs at a future time and/or on a reoccuring schedule
+
+## Services
+
+* each pod has its own unique IP address in the network, which can come/go/be reassigned when pods are created and removed
+* services objects provide a static IP for a set of pods, keeping track of the pods it services with labels
+* endpoint objects are created with services, they list all the pods connected to the service
+* they can be accessed outside the cluster with these configuration types:
+  * NodePort: opens a static port on each node's external networking interface, enabling traffic to be routed to the correct pod
+  * LoadBalancer: integrates with a cloud provider's load balancer to load serve and load balance traffic to pods
+
+## Volumes and Persistent Volumes
+
+* when containers are restarting, it is difficult to make sure data can continue to be available and shared
+* container runtimes often have inflexible functions to attache persistent storage to containers
+
+### Volumes
+
+* a Kubernetes abstraction that enables shared data at the pod-level, all the pods' containers can access it
+* if a container in the pod fails, the shared files can still be used by other containers within the pod
+* the volume is destroyed when the pod is terminated
+
+### Persistent Volumes
+
+* an abstraction for data that is stored at the cluster level, meaning it is not tied to an individual pod's life cycle
+* the volumes can be used by pods, but will only be deleted under specific conditions
+* they are used to protect data in case of node failures, and to leverage external storage resources
+
+## Labels and Annotations 
+
+### Labels
+
+* labels are semantic tags, used in manifests, that provide selection criteria to Kubernetes objects
+* they are defined in key-value pairs, and each object can only have one value per key
+* examples include name, version, development stage
+* they are used to target specific instances for things like management and routing:
+  * controller-based objects use labels to determine which pods they should operate on
+  * services use labels to determine which pods requests should be routed to
+
+### Annotations
+
+* annotations are similar to labels in that they attach information to objects as key-value pairs
+* they tend to be less structured than labels, adding metadata that is not useful for selection 

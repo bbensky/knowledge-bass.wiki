@@ -35,4 +35,25 @@ Helm can:
   * `requirements.yaml` - a file that lists dependencies for the chart
   * `values.yaml` - configuration values
 
+## Where can helm charts be installed from?
 
+* a local directory
+* from a `.tar.gz` package
+* from chart repos
+
+# Chart Repositories
+
+* **stable** - the default Helm chart repository, pointing to a Google Storage bucket
+* an official incubator repo
+* Bitnami Helm Charts
+
+## Configuring Charts
+
+* the `values.yaml` file has default configuration values, these can be customized
+* values are used for things configuring Kubernetes primitives or actual applications
+
+## Releases
+
+* a **release** is the combination of the templates and configuration values, which are rendered into manifests and deployed by the Kube API
+* releases enable multiple instances of an application running on Kubernetes to be configured and updated in different ways
+* a **revision** is an upgrade of a release, and releases can be rolled back to earlier versions

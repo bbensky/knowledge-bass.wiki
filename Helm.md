@@ -23,5 +23,16 @@ Helm can:
 * Helm charts - the format that Helm uses for packaging
   * `https://github.com/helm/charts` is an official chart repo
 
+# Helm Charts
+
+* Helm charts consist of YAML configuration files and templates. They are rendered into Kubernetes manifests.
+* Chart directories:
+  * `charts/` - chart dependencies that are managed manually
+  * `templates` - template files that, along with configuration values from `values/yaml`, can be rendered into Kubernetes manifest files.
+  * `Chart.yaml` - contains chart metadata, like the name and version
+  * `LICENSE` - the chart license
+  * `README.md` a readme file
+  * `requirements.yaml` - a file that lists dependencies for the chart
+  * `values.yaml` - configuration values
 
 

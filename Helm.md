@@ -10,11 +10,10 @@
 
 # What does it do?
 
-* Helm can:
-
- * install and upgrade software and dependences
- * retrieve software packages from repositories
- * configure deployments
+Helm can:
+* install and upgrade software and dependences
+* retrieve software packages from repositories
+* configure deployments
 
 # How does Helm do this?
 

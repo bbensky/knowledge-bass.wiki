@@ -43,19 +43,41 @@ Masters are a group of components that form the control plane of the cluster, es
 * managing communication between nodes
 * monitoring the health of nodes
 
+* Managed Kubernetes services (like GKE, EKS and AKS) typically manage the control plane and the nodes that they run on.
+
 ## Master Components
 
 ### etcd
 
 * etcd is a distributed key-value data store that contains information for configuration and cluster state
 * etcd functions as "source of truth" of the cluster
+* it's the only part of the control plane that is stateful
+  * if you run this on your own in production, make sure it can scale
 
 ### kube-apiserver
 
 * the API server is the main cluster interface for users and clients 
 * it exposes a RESTful API, so many types of tools and libraries can interact with it
+  * all requests to alter cluster elements go through the API server
+  * it uses HTTP standards and verbs to perform CRUD-style operations, like GET, POST, PATCH, UPDATE, PUT and DELETE
+
 * this component also connects other cluster components
+  * most of the traffic in the cluster is system components speaking to each other through the API
 * users typically send manifest files to the kube-apiserver in JSON or YAML format
+
+* the API used to be a monolith, with a Core API group
+* the API is now split into multiple API groups, each managed by a SIG, including core, apps, authorization and storage API groups
+
+* Users can interact with the API server both _imperatively_ (using commands to directly make changes to cluster elements) or _declaratively_ (communicating a desired state, and letting the control plane take the required implementation actions).
+* It's preferable to make changes _declaratively_ by posting YAML or JSON files to the API server.
+* These files can serve as living application documentations.
+
+Sample API Interaction Process:
+1. Define parts of apps in YAML or JSON files
+2. Use `kubectl` to post files to the API
+3. If the request authenticates, a "record of intent" is created in the persistent store (etcd)
+4. The new record of intent alters the desired state of the clusters.
+5. Elements of the control plane alter the cluster to reflect the desired state.
 
 ### kube-controller-manager
 
@@ -110,15 +132,20 @@ Masters are a group of components that form the control plane of the cluster, es
 * enables other components to connect with services on the node
   * inbound requests are sent to the appropriate containers
 
+# Kubernetes Application Architecture
+
 # Kubernetes Objects and Workloads
 
 * Users do not interact with pods directly, instead they use other Kubernetes object primitives
-* these primitives are generally defined declaratively, and sent to the kube-apiserver, with YAML or JSON files
+* they are resources in the API that are deployed as objects
+* these primitives are generally defined declaratively and posted to the kube-apiserver through YAML or JSON files
+* when a YAML definition has ​`apiVersion`​ and ​`kind​` fields it is defining a Kubernetes object
  
 ## Pods
 
-* the atomic unit of scheduling in Kubernetes
-* always exist on a single node
+* they are defined in the core API group 
+the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing that can be deployed
+* they always exist on a single node
 * contain one or more containers that work closely together, have the same life cycle, and are managed together
   * an example is a web server and a "sidecar", or helper container, like a log scraper
 * they share a single IP address and local network

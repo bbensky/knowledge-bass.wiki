@@ -1,3 +1,6 @@
+# References I've used:
+## [Digital Ocean: An Introduction to Kubernetes](https://www.digitalocean.com/community/tutorials/an-introduction-to-kubernetes)
+
 # Kubernetes
 
 It's Greek for "Helmsman".

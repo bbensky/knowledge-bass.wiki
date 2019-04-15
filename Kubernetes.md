@@ -11,7 +11,11 @@ Other ways people refer to it: k8s, kube, kubes
 
 ## What is it?
 
-An open-source system for orchestrating and managing containerized workloads across a cluster of computing resources.
+* An open-source system for orchestrating and managing containerized workloads across a cluster of computing resources.
+* It's a layer that sits on top of VMs, with a rich API and extensive set of primitives.
+* Kubernetes has become an application orchestrator, not just a container orchestrator.
+* It works particularly well with "cloud-native" applications.
+  * cloud-native applications - built from small, interactive services that come together to form a meaningful application
 
 ## Where did it come from?
 

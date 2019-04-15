@@ -93,7 +93,7 @@ Sample API Interaction Process:
 * it monitors the infrastructure environment to determine the capacity of each node
 * the kube-scheduler watches the kube-apiserver for new manifests
 
-## cloud-controller-manager
+### cloud-controller-manager
 
 * this enables Kubernetes to map the resources and features of different infrastructure environments to the standard way that Kubernetes internally thinks about those resources (like storage and load balancers)
 * it allows Kubernetes to make infrastructure changes, like adding new resources or cloud services

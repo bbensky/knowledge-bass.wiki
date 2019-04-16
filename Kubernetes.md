@@ -142,6 +142,55 @@ Sample API Interaction Process:
  
 # Kubernetes Networking
 
+## What makes networking important in applications that are composed of microservices?
+
+* Monolithic applications have one IP and and manual DNS entries
+* In applications with microservices:
+  * each microservice has a discrete network endpoint
+  * a solid, dynamic DNS is needed for microservices to find each other
+  * the network must be highly dynamic and scalable
+  * services should be able to found reliably with a solid service discovery
+
+## What makes networking particularly complicated in Kubernetes?
+
+* To handle things like scaling, self-healing and rolling deployments, endpoints for resources like pods and instances must be able to be spun up or removed at any time.
+* The network must be able to accommodate endpoints that can churn seamlessly. 
+
+## Rules in Kubernetes networking:
+
+* All nodes can talk to each other
+* All pods can talk to each other (without NAT)
+* Every pod gets its own IP address
+
+## Layers of networks in Kubernetes
+
+### Node networks
+
+* Kubernetes does not implement it
+* Nodes typically listen on port 443 (HTTPS)
+
+### Pod networks
+
+* utilizes a *CNI* - Container Network Interface
+  * Kubernetes presents a network plugin interface
+  * third parties provide plugins, like Flannel and Calico, that implement the pod network
+* it's a large, flat network overlay that stretches across all nodes
+  * each node gets a subset of allocated addresses
+  * every pod has an IP on the network from its node's subset
+  * all pods and nodes can see the IP, and it's the address that the pod uses to see itself
+
+## Services
+
+* *services* are a stable abstraction point for a group of pods
+* pods are ephemeral, and when they are created or removed their IP addresses can come, go or be reassigned
+* in order for components on a pod to be accessed in a stable way, service objects provide a static IP for a set of pods
+  * services keep track of these pods with labels
+* services objects provide a static IP for a set of pods, keeping track of the pods it services with labels
+* endpoint objects are created with services, they list all the pods connected to the service
+* they can be accessed outside the cluster with these configuration types:
+  * NodePort: opens a static port on each node's external networking interface, enabling traffic to be routed to the correct pod
+  * LoadBalancer: integrates with a cloud provider's load balancer to load serve and load balance traffic to pods
+
 
 
 ## Pods
@@ -234,14 +283,6 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
 * similar to Unix-type cron daemons that run scheduled scripts
 * used to schedule jobs at a future time and/or on a reoccuring schedule
 
-## Services
-
-* each pod has its own unique IP address in the network, which can come/go/be reassigned when pods are created and removed
-* services objects provide a static IP for a set of pods, keeping track of the pods it services with labels
-* endpoint objects are created with services, they list all the pods connected to the service
-* they can be accessed outside the cluster with these configuration types:
-  * NodePort: opens a static port on each node's external networking interface, enabling traffic to be routed to the correct pod
-  * LoadBalancer: integrates with a cloud provider's load balancer to load serve and load balance traffic to pods
 
 ## Volumes and Persistent Volumes
 

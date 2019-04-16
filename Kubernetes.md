@@ -181,7 +181,7 @@ Sample API Interaction Process:
 
 ## Services
 
-* *services* are a stable abstraction point for a group of pods
+* **services** are a stable abstraction point for a group of pods
 * pods are ephemeral, and when they are created or removed their IP addresses can come, go or be reassigned
 * in order for components on a pod to be accessed in a stable way, service objects provide a static IP for a set of pods
   * services keep track of these pods with labels

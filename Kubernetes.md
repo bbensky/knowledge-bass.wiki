@@ -181,12 +181,17 @@ Sample API Interaction Process:
 
 ## Services
 
-* **services** are a stable abstraction point for a group of pods
+* **services** are stable abstraction points for a group of pods
 * pods are ephemeral, and when they are created or removed their IP addresses can come, go or be reassigned
 * in order for components on a pod to be accessed in a stable way, service objects provide a static IP for a set of pods
-  * services keep track of these pods with labels
-* services objects provide a static IP for a set of pods, keeping track of the pods it services with labels
-* endpoint objects are created with services, they list all the pods connected to the service
+  * services keep track of pods by using label selectors to match the labels of pods
+  * traffic hits services instead of hitting pods directly
+* service objects provide a static IP for a set of pods, keeping track of the pods it services with labels
+  * a service's IP address does not change for the life of the service
+  * the IP addresses are is registered with the cluster's built-in or add-on DNS
+* **endpoint** objects are created when services with a label selector are created
+  * endpoints list all the pod IPs and ports for the pods with labels that match the label selector
+  * endpoints have the same name as their associated service objects
 * they can be accessed outside the cluster with these configuration types:
   * NodePort: opens a static port on each node's external networking interface, enabling traffic to be routed to the correct pod
   * LoadBalancer: integrates with a cloud provider's load balancer to load serve and load balance traffic to pods

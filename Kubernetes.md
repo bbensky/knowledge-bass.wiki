@@ -63,7 +63,8 @@ Masters are a group of components that form the control plane of the cluster, es
 
 * this component also connects other cluster components
   * most of the traffic in the cluster is system components speaking to each other through the API
-* users typically send manifest files to the kube-apiserver in JSON or YAML format
+* components of applications are defined by or utilize resources on the API 
+  * users send manifest files to the API servier in JSON or YAML format
 
 * the API used to be a monolith, with a Core API group
 * the API is now split into multiple API groups, each managed by a SIG, including core, apps, authorization and storage API groups
@@ -132,15 +133,17 @@ Sample API Interaction Process:
 * enables other components to connect with services on the node
   * inbound requests are sent to the appropriate containers
 
-# Kubernetes Application Architecture
-
 # Kubernetes Objects and Workloads
 
 * Users do not interact with pods directly, instead they use other Kubernetes object primitives
 * they are resources in the API that are deployed as objects
-* these primitives are generally defined declaratively and posted to the kube-apiserver through YAML or JSON files
-* when a YAML definition has ​`apiVersion`​ and ​`kind​` fields it is defining a Kubernetes object
+* these primitives are generally defined declaratively and posted to the API server through YAML or JSON files that serve as manifests
+* when a manifest has ​`apiVersion`​ and ​`kind​` fields it is defining a Kubernetes object
  
+# Kubernetes Networking
+
+
+
 ## Pods
 
 * they are defined in the core API group 

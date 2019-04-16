@@ -179,6 +179,26 @@ Sample API Interaction Process:
   * every pod has an IP on the network from its node's subset
   * all pods and nodes can see the IP, and it's the address that the pod uses to see itself
 
+### Service networks
+
+* where service object IDs exist
+* it's different from a typical network, in that it doesn't have interfaces or roots
+* kube-proxy writes IPVS/IPTABLES rules that connect the service IP to pod addresses on the pod network
+* since Kubernetes 1.2, the default has been to run kube-proxy in IPTABLES mode
+  * this doesn't scale well, as it's really a packet filtering tool for firewalling and not a load balancer
+* since Kubernetes 1.11, kube-proxy has also been run in IPVS mode
+  * it scales better, as it uses the Linux kernel IP Virtual Server and is a native Layer-4 load balancer
+
+Example Flow
+* a Pod sends traffic to a service via its name
+* DNS responds with the service's IP address
+* the Pod sends packets to the virtual ethernet interface
+* the interface doesn't know where the IP addres is, so it sends it to its default gateway
+  * this is a Linux bridge called cbr0 (custom bridge zero), equivalent to Docker0
+* the gateway/bridge sends the packets upstream to the node's eth0 interface
+* the packets are processed by the host's kernel, which sees the IPVS/IPTABLES rules for the address
+* the packet is sent to the pod IP attached to the rule for the service IP
+
 ## Services
 
 * **services** are stable abstraction points for a group of pods
@@ -192,9 +212,21 @@ Sample API Interaction Process:
 * **endpoint** objects are created when services with a label selector are created
   * endpoints list all the pod IPs and ports for the pods with labels that match the label selector
   * endpoints have the same name as their associated service objects
-* they can be accessed outside the cluster with these configuration types:
-  * NodePort: opens a static port on each node's external networking interface, enabling traffic to be routed to the correct pod
-  * LoadBalancer: integrates with a cloud provider's load balancer to load serve and load balance traffic to pods
+
+### Types of services:
+* ClusterIP
+  * the service has an IP address that's only visible within the cluster
+  * this is the default service type (if a service type is not specified in the manifest file)
+
+* NodePort
+  * gets a cluster IP
+  * gets a cluster-wide port that is accessible inside and outside of the cluster
+  * by appending the NodePort value to the IP of any node, the service will be accessed and traffic routed to all the pods that it serves
+  * the default NodePort values are from 30000-32767
+
+* LoadBalancer
+  * provisions a cloud provider's load balancer and integrates it with the service on the cluster
+  * traffic is typically proxied to a NodePort service
 
 
 

@@ -139,6 +139,22 @@ Sample API Interaction Process:
 * they are resources in the API that are deployed as objects
 * these primitives are generally defined declaratively and posted to the API server through YAML or JSON files that serve as manifests
 * when a manifest has ​`apiVersion`​ and ​`kind​` fields it is defining a Kubernetes object
+
+## Labels and Annotations 
+
+### Labels
+
+* labels are semantic tags, used in manifests, that provide selection criteria to Kubernetes objects
+* they are defined in key-value pairs, and each object can only have one value per key
+* examples include name, version, development stage
+* they are used to target specific instances for things like management and routing:
+  * controller-based objects use labels to determine which pods they should operate on
+  * services use labels to determine which pods requests should be routed to
+
+### Annotations
+
+* annotations are similar to labels in that they attach information to objects as key-value pairs
+* they tend to be less structured than labels, adding metadata that is not useful for selection 
  
 # Kubernetes Networking
 
@@ -199,7 +215,7 @@ Example Flow
 * the packets are processed by the host's kernel, which sees the IPVS/IPTABLES rules for the address
 * the packet is sent to the pod IP attached to the rule for the service IP
 
-## Services
+# Services
 
 * **services** are stable abstraction points for a group of pods
 * pods are ephemeral, and when they are created or removed their IP addresses can come, go or be reassigned
@@ -213,7 +229,7 @@ Example Flow
   * endpoints list all the pod IPs and ports for the pods with labels that match the label selector
   * endpoints have the same name as their associated service objects
 
-### Types of services:
+## Types of services:
 * ClusterIP
   * the service has an IP address that's only visible within the cluster
   * this is the default service type (if a service type is not specified in the manifest file)
@@ -228,9 +244,7 @@ Example Flow
   * provisions a cloud provider's load balancer and integrates it with the service on the cluster
   * traffic is typically proxied to a NodePort service
 
-
-
-## Pods
+# Pods
 
 * they are defined in the core API group 
 the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing that can be deployed
@@ -253,9 +267,9 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
   * container image
   * ports
 
-## Replication Controllers and Replication Sets
+# Replication Controllers and Replication Sets
 
-### Replication Controllers
+## Replication Controllers
 
 * used to both define pod templates and maintain a specified number of pod replicas in a cluster
 * they are able to spin up pods directly, because they contain templates that act as pod definitions
@@ -272,21 +286,125 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
   * selector (select pods with a specific label)
   * template (pod template)
 
-### Replication Sets
+## Replication Sets
 
-* similar to replication controllers, but have more ways that the controller can identify pods
-* they are designed to be used with higher level objects, like deployments, for functions like rolling updates
+* **ReplicaSet** - an object that takes care of scaling mechanics ordered by deployments
+  * they are designed to be used with higher level objects, like deployments, for functions like rolling updates
+  * they sit between a deployment and a pod, and are managed by the deployment
 
-## Deployments
+# Deployments
 
-* Deployments are one of the most frequently used objects
-* Deployments use replication sets as a foundation, and add features to manage the life cycle of pods
-* with replication controllers, updating applications requires new manifests to replace a controller
+* deployments wrap around pods, and are used to handle scaling and new releases and updates
+* a deployment manages one type of pod 
+* deployments use replication sets as a foundation, and add features to manage the life cycle of pods
 * changing a deployment's configuration enables it to do things that replication controllers either couldn't at all, or required a completely new manifest file:
   * change replica sets
   * handle application version changes
   * track event history
   * automatically handle rollbacks
+* an update creates a new ReplicaSet, adding new pods to it while removing pods from the previous ReplicaSet
+* changing elements in the manifest file's template field, like container image, will trigger a rolling update
+  * if an update is applied when another update is in process, the new update will take over
+  * when a new update is applied, the previous ReplicaSet object stays in the configuration to assist in the event of a rollback
+
+## Elements of Deployment manifest files
+
+* the strategy field shows how to update the live app
+  * type: RollingUpdate - a sequence of spinning up the desired version of pods and spinning down the previous version
+  * maxSurge - the number of pods allowed beyond the desired state when performing an update
+  * maxUnavailable - the number of pods allowed below the desired state when performing an update
+* minReadySeconds - the time to wait after bringing up a new pod before bringing up the next pod
+  * it gives pods time to come up and have health checks before new ones are created
+* select.matchLabels - tells the deployment to select pods with that label
+* template.metadata.labels - the label that each pod that the deployment starts has
+
+# Storage in Kubernetes 
+
+* data should be abstracted away and decoupled from pods in Kubernetes
+  * if a pod is destroyed, its associated data won't be
+  * when containers are restarting, it is difficult to make sure data can continue to be available and shared
+* container runtimes often have inflexible functions to attach persistent storage to containers
+* Kubernetes addresses persistent storage with:
+  * standards-based support for file and block types
+  * plugins for backend storage
+  * an API
+* Storage backends, like EBS, should handle all the specs of storage:
+  * speed
+  * ability to be replicated
+  * whether it should be read-only, read-writeable, etc.
+  * resiliency
+  * secure (it can store sensitive data, and be deleted when it's no longer being used)
+* Kubernetes should just provide an interface for pods to consume storage resources
+
+## Container Storage Interface (CSI)
+
+* before the CSI, storage systems and the Kubernetes PersistentVolume subsystem connected through an interface that was part of the core Kubernetes code
+  * any updates or bug fixes were tied to Kubernetes releases
+  * external code, like vendor specific drivers, had to be maintained in Kubernetes
+  * all drivers had to be open-sourced, which was a challenge for some storage providers
+
+* CSI is open-standard, independent interface that is not bound to Kubernetes
+  * it aims to enable plugins to work with different orchestrators (like Docker Swarm)
+  * all code to hook storage systems to Kubernetes is decoupled from the core code
+  * Kubernetes maintainers no longer have to be concerned with external, 3rd party code
+  * storage providers can update releases themselves, and the code does not have to be open sourced
+
+## Kubernetes PersistentVolume Subsystem
+ 
+### PersistenceVolume subsystem objects:
+* PersistentVolume (PV) - storage resource
+* PersistentVolumeClaim (PVC) - the app's ticket to use the PV
+* StorageClass (SC) - implements storage in a dynamic and scalable way
+
+### PersistentVolumes (pv)
+
+* **volumes** are a place to persistently store data
+* PersistentVolumes are a Kubernetes abstraction that enables shared data at the pod-level, all the pods' containers can access it
+* through a CSI, these are how external storage resources are made available in a Kubernetes cluster 
+  * storage backends (like file services, block services and Portworx) hook into Kubernetes through CSI plugins
+  * Kubernetes creates PersistentVolumes with attributes like size and IOPS
+  * they can reflect different tiers on a storage backend
+* PersistentVolumes can include access modes:
+  * RWO (ReadWriteOnce) - only one poad can read or write to the pv at a time
+  * RWM (ReadWriteMany) - multiple pods can read or write to the pv at the same time (only NFS supports this)
+  * ROM (ReadOnlyMany) - multiple pods can read the pv at the same time
+* if a container in the pod fails, the shared files can still be used by other containers within the pod
+* a pv will only be deleted under specific conditions
+
+### PersistentVolumeClaims (pvc)
+
+* **PersistentVolumeClaim** - resource in the API that is used by pods to claim a pv and to mount it
+* they can be used by a pod if certain pvc fields match fields in a pv:
+  * accessModes
+  * storageClassName
+  * the capacity is less than or equal to what is defined in the pv (if it's greater the claim will remain in a pending state)
+* reclaim policy - what happens to a pv when a claim is released
+  * Delete - the pv is deleted and, if possible, the storage backend object as well
+  * Retain - the pv and its data remain even if a pod is removed (this is the default policy)
+
+### StorageClasses (sc)
+
+* **StorageClass** - an API resource that relates to a specific storage backend by referencing a plugin
+  * the name field is how it's referenced by a pvc
+  * the provisioner field references the specific plugin (i.e. aws-ebs)
+  * the parameters field shows how to build the volume on the back-end
+  * the annotations field can set the class as a default
+* when a pvc asks a StorageClass for storage, both the back-end resource and pv are created
+* if a sc is not defined, Kubernetes uses a default sc that comes with the cluster
+* the PV Subsystem Control Loop watches the API server for new pvc objects, then actions it if it finds one
+
+# Automatic Scaling
+
+* Kubernetes scaling mechanisms look at different load metrics, including:
+  * CPU
+  * memory
+  * number of messages in a queue
+  * open connections
+* Types of Autoscalers:
+  * Horizontal Pod Autoscaler - increases and decreases the number of pods based on demand
+    * specifically, it increases the replica count in a deployment object
+  * Cluster Autoscaler
+
 
 ## Stateful Sets
 
@@ -321,35 +439,5 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
 * used to schedule jobs at a future time and/or on a reoccuring schedule
 
 
-## Volumes and Persistent Volumes
 
-* when containers are restarting, it is difficult to make sure data can continue to be available and shared
-* container runtimes often have inflexible functions to attache persistent storage to containers
 
-### Volumes
-
-* a Kubernetes abstraction that enables shared data at the pod-level, all the pods' containers can access it
-* if a container in the pod fails, the shared files can still be used by other containers within the pod
-* the volume is destroyed when the pod is terminated
-
-### Persistent Volumes
-
-* an abstraction for data that is stored at the cluster level, meaning it is not tied to an individual pod's life cycle
-* the volumes can be used by pods, but will only be deleted under specific conditions
-* they are used to protect data in case of node failures, and to leverage external storage resources
-
-## Labels and Annotations 
-
-### Labels
-
-* labels are semantic tags, used in manifests, that provide selection criteria to Kubernetes objects
-* they are defined in key-value pairs, and each object can only have one value per key
-* examples include name, version, development stage
-* they are used to target specific instances for things like management and routing:
-  * controller-based objects use labels to determine which pods they should operate on
-  * services use labels to determine which pods requests should be routed to
-
-### Annotations
-
-* annotations are similar to labels in that they attach information to objects as key-value pairs
-* they tend to be less structured than labels, adding metadata that is not useful for selection 

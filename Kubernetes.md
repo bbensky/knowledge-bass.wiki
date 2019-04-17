@@ -400,10 +400,49 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
   * memory
   * number of messages in a queue
   * open connections
-* Types of Autoscalers:
-  * Horizontal Pod Autoscaler - increases and decreases the number of pods based on demand
-    * specifically, it increases the replica count in a deployment object
-  * Cluster Autoscaler
+
+## Types of Autoscalers:
+* Horizontal Pod Autoscaler - increases and decreases the number of pods based on demand
+  * specifically, it increases the replica count in a deployment object
+* Cluster Autoscaler
+  * spins up and removes nodes based on their capacity to run pods
+  * if there is not enough capacity for new pods, they remain in a pending state
+* Vertical Pod Autoscaler
+  * watches pods and makes resource recommendations
+
+## Horizontal Pod Autoscaler
+* **Horizontal Pod Autoscaler (hpa)** - a resource in the API that determines when pod scaling should take place
+* they don't scale pod numbers directly, but observe pod load metrics and change the number of replicas in a deployment
+* there is one hpa per deployment, and hpas target deployments by name
+* for hpas to work, deployments must include pod resource requests:
+  * 1 cpu on the system = 1 cpu in Kubernetes
+    * cpu resources are broken in millicores - .2 cpu, or 20% of its capacity, is 200 millicores
+  * spec.containers.resources.requests.cpu = 0.2 - the container requests a node where it has room for 20% of a CPU's capacity
+* hpas set target resource utilizations:
+  * i.e. ​targetCPUUtilizationPercentage: 50​ - pods use no more than 50% of their requested CPU utilization
+  * autoscaling/v1 API only supports CPU utilization metrics
+  * autoscaling/v2 API supports multiple metrics, including CPU, memory and custom metrics
+* Example workflow:
+  * a deployment has a requested utilization of 20% of a CPU
+  * the hpa targeting the deployment has a target utilization percentage of 50% of the requested utilization, which in this case is 10% of the CPU's capacity 
+  * if the hpa sees the pod's utilization exceeding 10% of the CPU's capacity, the hpa will increase the number of replicas in the deployment
+  * this alters the desired cluster state, triggering the creation of a new pod
+* to ensure that scaling isn't triggered by brief spikes in load, limits can be set between scaling operations (i.e. 5 minutes)
+
+## Cluster Autoscaler (ca)
+
+* managed Kubernetes services often have this capability
+* the ca makes calls to the cloud provider's autoscaling node APIs to spin up and take down nodes
+* the ca works based on container resources that have been requested, instead of what is actually being used
+  * pods must be configured with resource requests for this to work
+* they are based on **node pools** - a set of nodes with identical specifications
+  * this is like an autoscaling group, but provided by the Kubernetes service (as opposed to a default cloud autoscaling group)
+* each node pool is given a minimum and maximum number of nodes that it can have
+* nodes are added if the ca sees pending nodes
+* the ca checks the cluster every 10 seconds
+* to account for rapid spikiness, the ca can have throttling limits for things like removing nodes (i.e. waiting 10 minutes before bringing a node down)
+
+# RBAC and Admission Control
 
 
 ## Stateful Sets

@@ -7,6 +7,7 @@
 
 * `kubectl get pods` - lists all pods
 * `kubectl get pods -o wide` - lists all pods in ps (process status) output format with additional info
+* `kubectl get pod <pod number> -o yaml` - outputs in YAML format
 
 * `kubectl get [object] --watch` - keeps the process running to show changes in realtime
 
@@ -22,3 +23,7 @@
 
 * `kubectl apply -f <file name>` - post a manifest file to the API server
 * `kubectl apply -f deploy.yml -- record` - the record flag will add an annotation to a deployment manifest
+
+* `kubectl get clusterrolebindings` - lists ClusterRoleBindings
+* `kubectl get clusterrolebindings <binding> -o yaml` lists a specific ClusterRoleBinding in YAML format
+* `kubectl get clusterrole <role> -o yaml` - lists a specific ClusterRole

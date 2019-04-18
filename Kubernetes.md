@@ -444,6 +444,91 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
 
 # RBAC and Admission Control
 
+## Why is authentication, authorization, and admission control important in requests to the API?
+
+* Everything in Kubernetes is modeled as an API object, and everything revolves around the API server - like adding and updating objects.
+* There are many options to keep the API server locked down.
+
+## Steps for interacting with the API
+
+* A client (like kubectl, kubelets and control plane components) makes an HTTPS request to the API
+* The request is sent with a certificate that is created by the installer (i.e. a managed service or self-installation)
+* The **authN**, or authentication phase, confirms the user is who it says it is
+* The **authZ**, or authorization phase, is managed by RBAC and determines if the user is able to perform the requested action
+  * RBAC has been available since K8s 1.6, and GA since K8s 1.8
+  * it's a "deny-by-default" system: everything is locked down when it's enabled, and all access has to be explicitly defined
+* Admission Control modifies and validates requests:
+  * Modification/mutation: i.e. pods going to a specific namespace get a specific label, images are only pulled from a specified repo
+  * Validation: validates objects or requests
+* Schema validation - additional object validation
+* the request is persisted to etcd and instantiated on the cluster
+
+* the API interaction steps assume requests to the API server through a secure port
+  * some installations have an insecure port on the master, enabling bypassing authN and authZ
+  * this should be disabled in production
+
+## Authentication (authN)
+
+* Steps:
+  * Client sends a request with credentials
+  * the authentication module determines if the user is authorized
+    * the credentials are validated by an external system
+
+* Authentication options include:
+  * bearer tokens
+  * client certs
+  * bootstrap tokens
+  * external systems through Open ID Connect (like IAM and Active Directory)
+
+* all users must be created and managed externally to Kubernetes
+  * Kubernetes does not store and manage user accounts
+
+* Example client certificate scenario:
+  * clusters get a CA
+  * CAs are used to mint user certificates
+  * user names are embedded in the certificate's CN property, groups are listed as organizations ('o' property)
+  * a kubectl context is created so all commands include the certificate
+  * when requests are posted to the API server, the embedded certificate is checked against the CA
+
+* Service Accounts - used for system components (i.e. kubelets and control plane components) to authenticate with the API server
+  * stored in Kubernetes, mainly in the Kubesystem namespace
+  * managed be Kubernetes
+  * credentials are stored in secrets
+  * they can be managed - i.e. every object in the namespace can have its own service account, or just one service account per deployment
+  * every pod and every object in the control plane is associated with a service account
+
+## Authorization (RBAC)
+
+* even if a user is authenticated the user is not authorized to perform any actions unless allow rules are created
+* often more than one of these is configured, like RBAC and Node
+  * Node authorizes nodes, providing rules like least privilege for nodes
+* RBAC uses a subject + verb + resources format:
+  * Which **users** are able to perform which **actions** (i.e. get, watch, update) on which **resources** (i.e. deployments, pods, services)?
+* when a cluster is created, a context is created with a user and admin permissions
+
+### RBAC Roles and RoleBindings ###
+
+* RBAC Roles and RoleBindings - the objects needed to give permissions
+  * REST resources in the API
+  * rbac.authorization API group
+* **RBAC Role** - a collection of permissions
+  * REST resource in the API
+  * rbac.authorization API group
+  * has a name and namespace
+  * rules: what a user can do with certain resources, and what apiGroups the resources belong to
+* RBAC RoleBinding - binds a user to a RBAC role
+* **RBAC ClusterRoles/ClusterRoleBindings** - Roles and Rolebindings that are not restricted to a namespace
+  * a ClusterRole can be defined, but a user can be bound to it through a RoleBinding in only one namespace
+
+## Admission Control
+
+* policy enforcement - i.e. pods in a namespace get specific labels
+* admission control web hooks - enable writing of external admission controllers
+* mutating - modifies requests
+* validating - validates requests
+* each component must approve a request, otherwise it will not go through
+* example: PodSecurityPolicy - lists things pods have to conform to to run on the cluster
+
 
 ## Stateful Sets
 
@@ -468,15 +553,20 @@ the atomic unit of scheduling in Kubernetes, meaning they are the smallest thing
 
 ### Jobs
 
+* run a set number of pods and makes sure they complete
 * workloads that have a fixed lifecycle or task-based workflow
 * their containers exit once work is completed
 * used for one-off workloads or batch processing
 
-### Cron Jobs
+### CronJobs
 
 * similar to Unix-type cron daemons that run scheduled scripts
-* used to schedule jobs at a future time and/or on a reoccuring schedule
+* used to schedule jobs at a future time and/or on a recurring schedule
 
+# Other Objects
+
+* ResourceQuota - used to set resource limits on namespaces (i.e. object counts, CPU usage)
+* CustomResourceDefinition - build your own resource, like an app you use a lot, and have it deployed as a standard K8s object
 
 
 

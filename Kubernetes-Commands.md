@@ -1,4 +1,4 @@
-`kubectl` - command line utility to interact with the API
+* `kubectl` - command line utility to interact with the API
 
 `kubectl` command format:
 `kubecdtl` + `action` + `what to perform the action on`

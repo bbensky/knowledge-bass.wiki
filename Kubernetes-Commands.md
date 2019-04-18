@@ -1,12 +1,12 @@
 * `kubectl` - command line utility to interact with the API
 
-`kubectl` command format:
-`kubecdtl` + `action` + `what to perform the action on`
+* `kubectl` command format:
+  * `kubecdtl` + `action` + `what to perform the action on`
 
-`kubectl get apiservices` - list of all the API groups
+* `kubectl get apiservices` - list of all the API groups
 
-`kubectl get pods` - lists all pods
-`kubectl get pods -o wide` - lists all pods in ps (process status) output format with additional info
+* `kubectl get pods` - lists all pods
+* `kubectl get pods -o wide` - lists all pods in ps (process status) output format with additional info
 
 * `kubectl get [object] --watch` - keeps the process running to show changes in realtime
 

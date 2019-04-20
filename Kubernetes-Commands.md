@@ -27,3 +27,5 @@
 * `kubectl get clusterrolebindings` - lists ClusterRoleBindings
 * `kubectl get clusterrolebindings <binding> -o yaml` lists a specific ClusterRoleBinding in YAML format
 * `kubectl get clusterrole <role> -o yaml` - lists a specific ClusterRole
+
+* `kubectl cluster-info` - displays the master address

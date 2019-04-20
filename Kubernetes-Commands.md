@@ -3,6 +3,9 @@
 * `kubectl` command format:
   * `kubecdtl` + `action` + `what to perform the action on`
 
+* `kubectl get <resources>` - lists resources
+* `kubectl describe <resource>` - displays detailed information about a resource
+
 * `kubectl get apiservices` - list of all the API groups
 
 * `kubectl get pods` - lists all pods

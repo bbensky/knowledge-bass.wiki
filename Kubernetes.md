@@ -1,9 +1,3 @@
-# References I've used:
-* [Digital Ocean: An Introduction to Kubernetes](https://www.digitalocean.com/community/tutorials/an-introduction-to-kubernetes)
-* [ReactiveOps' Kubernetes 101 Workshop: Deploying a Simple Web App onto Kubernetes](https://reactiveops.com/blog/kubernetes-workshop-how-to-get-up-and-running-on-kubernetes)
-* [Getting Started with Kubernetes: Nigel Poulton's course on Pluralsight](https://www.pluralsight.com/courses/getting-started-kubernetes)
-* [Kubernetes Deep Dive: Nigel Poulton's course on A Cloud Guru](https://acloud.guru/learn/kubernetes-deep-dive)
-
 # Kubernetes
 
 It's Greek for "Helmsman".

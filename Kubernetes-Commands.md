@@ -34,3 +34,5 @@
 * `kubectl cluster-info` - displays the master address
 
 * `kubectl get ingress -ojson --all-namespaces | jq -r '.items[] | select(.metadata.annotations."kubernetes.io/ingress.class"=="<classname>") | .metadata.name,.metadata.namespace'` - search for ingresses with a specific class
+
+* `curl -I --header "Host: foo.dev-univision.com" https://507f6797-development-univi-fcf7-1087153883.us-east-1.elb.amazonaws.com --insecure` - verify an ingress with a catch-all host

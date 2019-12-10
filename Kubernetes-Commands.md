@@ -33,4 +33,4 @@
 
 * `kubectl cluster-info` - displays the master address
 
-* `kubectl get ingress -ojson --all-namespaces | jq -r '.items[] | select(.metadata.annotations."kubernetes.io/ingress.class"=="<classname>") | .metadata.name,.metadata.namespace' - search for ingresses with a specific class
+* `kubectl get ingress -ojson --all-namespaces | jq -r '.items[] | select(.metadata.annotations."kubernetes.io/ingress.class"=="<classname>") | .metadata.name,.metadata.namespace'` - search for ingresses with a specific class
